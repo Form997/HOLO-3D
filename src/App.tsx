@@ -34,7 +34,7 @@ function SpatialMesh({ entity, selected, onSelect }: {
   return (
     <mesh
       position={entity.transform.position}
-      rotation={entity.transform.rotation}
+      rotation={[...entity.transform.rotation] as [number, number, number]}
       scale={entity.transform.scale}
       onClick={(event) => { event.stopPropagation(); onSelect(entity.id); }}
     >
@@ -79,11 +79,11 @@ export default function App() {
 
   const moveSelected = (delta: Vec3) => {
     if (!selected) return;
-    setEntities((current) => current.map((entity) =>
-      entity.id === selectedId
-        ? { ...entity, transform: translateTransform(entity.transform, delta) }
-        : entity,
-    ));
+    registry.updateTransform(
+      selectedId,
+      translateTransform(selected.transform, delta),
+    );
+    setEntities(registry.listEntities());
   };
 
   return (
