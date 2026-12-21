@@ -1,8 +1,8 @@
 # HAI ĐẤT HOLO 3D
 
-A modular 3D holographic spatial environment for GitHub project visualization and multidomain scientific knowledge exploration.
+A modular 3D spatial environment for GitHub project visualization and multidomain scientific knowledge exploration.
 
-> **Status:** G1 — Foundation (initial scaffold)
+> **Status:** G2 — Spatial Core implementation authored; CI validation pending.
 
 ## Vision
 
@@ -13,9 +13,19 @@ HOLO 3D combines two first-class spatial environments:
 
 The initial product is a 3D interface rendered on a conventional flat display. It is not an optical hologram; optical projection and AR/VR require compatible hardware and are future extensions.
 
-## G1 Foundation
+## Current milestone
 
-G1 establishes the project structure, engineering decisions, quality gates, and a minimal browser application scaffold. The first runnable scene is intentionally small; domain integrations and advanced spatial interaction are later milestones.
+### G2 — Spatial Core
+
+- Stable spatial entity and transform contracts.
+- Scene registry with duplicate-ID, parent-reference, and safe-removal checks.
+- Immutable translation, rotation, and scale operations.
+- Shared React Three Fiber scene renderer.
+- Selectable 3D entities and basic axis translation controls.
+- Orbit camera: rotate, pan, and zoom.
+- Unit tests for core transform and registry behavior.
+
+See [G2 plan](docs/roadmap/G2-spatial-core.md) and [Architecture](docs/architecture/overview.md).
 
 ## Proposed baseline
 
@@ -24,8 +34,6 @@ G1 establishes the project structure, engineering decisions, quality gates, and 
 - WebGL 2 baseline; WebGPU as an optional future renderer
 - glTF/GLB as the preferred interoperable 3D asset format
 - Modular Monolith architecture with explicit module boundaries
-
-See [Architecture](docs/architecture/overview.md), [G1 plan](docs/roadmap/G1-foundation.md), and [Git workflow](docs/engineering/git-workflow.md).
 
 ## Development
 
@@ -54,4 +62,5 @@ Apache-2.0. See [LICENSE](LICENSE).
 
 ## Changelog
 
-- **2026-12-21 — G1 initial foundation:** repository bootstrap, architecture outline, module map, Git workflow, roadmap, and starter application/tooling configuration.
+- **2026-12-21 — G1:** repository bootstrap, architecture outline, module map, Git workflow, roadmap, starter application, and CI workflow.
+- **2026-12-21 — G2:** spatial contracts, scene registry, immutable transform operations, camera controls, selectable scene entities, axis translation UI, and core tests authored. CI execution remains to be verified.
