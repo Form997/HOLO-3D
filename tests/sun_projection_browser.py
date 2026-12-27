@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import socket
+import shutil
 import subprocess
 import time
 from urllib.error import URLError
@@ -41,7 +42,10 @@ def main():
         else:
             raise TimeoutError("HOLO production preview unavailable")
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True,
+            launch = {"headless": True}
+            if chrome := shutil.which("google-chrome"):
+                launch["executable_path"] = chrome
+            browser = pw.chromium.launch(**launch,
                 args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
             page = browser.new_page(viewport={"width": 1280, "height": 900})
             errors, outbound = [], []
@@ -86,7 +90,7 @@ def main():
             assert not errors, errors
             browser.close()
             # GPU-less environments should still expose the text data.
-            browser = pw.chromium.launch(headless=True, args=["--disable-webgl"])
+            browser = pw.chromium.launch(**launch, args=["--disable-webgl"])
             page = browser.new_page()
             page.goto(base)
             page.get_by_role("button", name="Sun · Phong cảnh").click()
