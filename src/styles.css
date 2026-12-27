@@ -638,8 +638,7 @@ body:has(.expanded) {
   font-size: 12px;
   font-weight: 600;
 }
-.primary,
-button.primary:hover:not(:disabled) {
+.primary {
   color: #081726;
   background: var(--cyan);
   border: 0;
@@ -649,6 +648,7 @@ button.primary:hover:not(:disabled) {
   font-weight: 800;
 }
 button.primary:hover:not(:disabled) {
+  color: #081726;
   background: #a3f2ff;
 }
 .inline {

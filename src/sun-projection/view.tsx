@@ -1,3 +1,4 @@
+import { pointerEvents } from "../spatial-core/pointer-events";
 import "./style.css";
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useMemo, useRef, useState } from "react";
@@ -116,7 +117,6 @@ export function SunProjectionView() {
           </div>
           <div className="projection-canvas" aria-hidden="true">
             <RenderBoundary
-              key={view}
               fallback={
                 <p className="projection-fallback">
                   Không mở được WebGL. Bảng trạng thái dạng chữ vẫn sử dụng được.
@@ -124,6 +124,7 @@ export function SunProjectionView() {
               }
             >
               <Canvas
+                events={pointerEvents}
                 frameloop="demand"
                 camera={{ position: [...VIEWS[view].position], fov: 45 }}
                 dpr={[1, 1.5]}
@@ -138,7 +139,7 @@ export function SunProjectionView() {
                   {entities.map((entity) => (
                     <SpatialMesh key={entity.id} entity={entity} selected={false} />
                   ))}
-                  <CameraControls target={VIEWS[view].target} />
+                  <CameraControls target={VIEWS[view].target} position={VIEWS[view].position} />
                 </Suspense>
               </Canvas>
             </RenderBoundary>

@@ -212,11 +212,12 @@ export async function fetchProject(
       warnings.push("Không phân tích được package.json.");
     }
   }
+  const license = isObject(meta.license) ? string(meta.license.spdx_id) : "";
   return {
     name,
     ref,
     sha,
-    license: (isObject(meta.license) && string(meta.license.spdx_id)) || "Chưa xác định",
+    license: !license || license === "NOASSERTION" ? "Chưa rõ giấy phép" : license,
     tree,
     commits,
     dependencies,

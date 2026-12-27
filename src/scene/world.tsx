@@ -1,3 +1,4 @@
+import { pointerEvents } from "../spatial-core/pointer-events";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as T from "three";
@@ -306,6 +307,7 @@ function Contents(props: WorldProps) {
 export default function World(props: WorldProps) {
   return (
     <Canvas
+      events={pointerEvents}
       frameloop="demand"
       dpr={props.lite ? 1 : [1, 1.65]}
       camera={{ position: [0, 2, 10], fov: 42, near: 0.05, far: 500 }}

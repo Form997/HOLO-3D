@@ -49,7 +49,7 @@ def main():
                 args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
             page = browser.new_page(viewport={"width": 1280, "height": 900})
             errors, outbound = [], []
-            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("pageerror", lambda e: errors.append(e.stack or str(e)))
             page.on("request", lambda r: outbound.append(r.url) if not r.url.startswith(base) else None)
             page.goto(base)
             expect(page.get_by_role("navigation", name="Không gian hiển thị").get_by_role("button", name="Spatial Core")).to_have_attribute("aria-pressed", "true")
@@ -65,7 +65,10 @@ def main():
             expect(page.locator(".projection-facts")).to_contain_text("44 / 100")
             expect(page.locator(".projection-facts")).to_contain_text("Đã hoàn thành")
             expect(page.locator(".projection-hash")).to_contain_text("a" * 64)
-            page.get_by_role("button", name="Nhìn bệ chiếu").click()
+            screen = page.locator(".projection-canvas canvas").element_handle()
+            for name in ("Nhìn sông", "Toàn cảnh", "Nhìn bệ chiếu"):
+                page.get_by_role("button", name=name).click()
+            assert screen.evaluate("el => el.isConnected"), "Sun should reuse the same WebGL canvas"
             expect(page.locator(".projection-canvas canvas")).to_be_visible()
             expect(page.get_by_role("button", name="Nhìn bệ chiếu")).to_have_attribute("aria-pressed", "true")
             put_file(page, {**FIXTURE, "tick": 18, "resting": True, "warmth": None, "task_phase": "waiting"})

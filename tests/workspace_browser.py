@@ -85,7 +85,11 @@ def check_workspaces(page):
     click("Vào thư mục")
     page.get_by_label("Tìm trong dự án").fill("registry")
     expect(page.locator(".rows")).to_contain_text("scene-registry.ts")
-    page.get_by_label("Kho GitHub").fill("https://example.org/repo")
+    repo = page.get_by_label("Kho GitHub")
+    width_before = repo.bounding_box()["width"]
+    page.get_by_role("button", name="Tải kho", exact=True).hover()
+    assert repo.bounding_box()["width"] == width_before
+    repo.fill("https://example.org/repo")
     click("Tải kho")
     expect(page.get_by_role("alert")).to_be_visible()
     expect(page.locator(".rows")).to_contain_text("scene-registry.ts")

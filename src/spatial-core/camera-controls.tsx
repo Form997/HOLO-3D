@@ -5,10 +5,17 @@ import type { Vec3 } from "./types";
 
 const DEFAULT_TARGET = [0, 0, 0] as const;
 
-export function CameraControls({ target = DEFAULT_TARGET }: { target?: Vec3 }) {
+export function CameraControls({
+  target = DEFAULT_TARGET,
+  position,
+}: {
+  target?: Vec3;
+  position?: Vec3;
+}) {
   const { camera, gl, invalidate } = useThree();
 
   useEffect(() => {
+    if (position) camera.position.set(...position);
     const controls = new OrbitControls(camera, gl.domElement);
     controls.target.set(...target);
     controls.minDistance = 2;
@@ -24,7 +31,7 @@ export function CameraControls({ target = DEFAULT_TARGET }: { target?: Vec3 }) {
       controls.removeEventListener("change", invalidateScene);
       controls.dispose();
     };
-  }, [camera, gl, invalidate, target]);
+  }, [camera, gl, invalidate, target, position]);
 
   return null;
 }
