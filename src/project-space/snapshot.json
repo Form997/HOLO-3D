@@ -1,0 +1,292 @@
+{
+  "name": "Form997/HOLO-3D",
+  "ref": "main",
+  "sha": "4f4bdb60368f5b2c410564404fdd53141ac8382e",
+  "license": "Apache-2.0",
+  "tree": [
+    {
+      "path": ".github",
+      "type": "tree"
+    },
+    {
+      "path": ".github/workflows",
+      "type": "tree"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "type": "blob",
+      "size": 1080
+    },
+    {
+      "path": ".gitignore",
+      "type": "blob",
+      "size": 89
+    },
+    {
+      "path": "LICENSE",
+      "type": "blob",
+      "size": 635
+    },
+    {
+      "path": "README.md",
+      "type": "blob",
+      "size": 3256
+    },
+    {
+      "path": "docs",
+      "type": "tree"
+    },
+    {
+      "path": "docs/architecture",
+      "type": "tree"
+    },
+    {
+      "path": "docs/architecture/module-map.md",
+      "type": "blob",
+      "size": 1667
+    },
+    {
+      "path": "docs/architecture/overview.md",
+      "type": "blob",
+      "size": 3124
+    },
+    {
+      "path": "docs/architecture/sun-projection.md",
+      "type": "blob",
+      "size": 3160
+    },
+    {
+      "path": "docs/decisions",
+      "type": "tree"
+    },
+    {
+      "path": "docs/decisions/ADR-0001-modular-monolith.md",
+      "type": "blob",
+      "size": 1088
+    },
+    {
+      "path": "docs/engineering",
+      "type": "tree"
+    },
+    {
+      "path": "docs/engineering/git-workflow.md",
+      "type": "blob",
+      "size": 1173
+    },
+    {
+      "path": "docs/roadmap",
+      "type": "tree"
+    },
+    {
+      "path": "docs/roadmap/G1-foundation.md",
+      "type": "blob",
+      "size": 1473
+    },
+    {
+      "path": "docs/roadmap/G2-spatial-core.md",
+      "type": "blob",
+      "size": 1926
+    },
+    {
+      "path": "index.html",
+      "type": "blob",
+      "size": 487
+    },
+    {
+      "path": "package.json",
+      "type": "blob",
+      "size": 635
+    },
+    {
+      "path": "src",
+      "type": "tree"
+    },
+    {
+      "path": "src/App.tsx",
+      "type": "blob",
+      "size": 5950
+    },
+    {
+      "path": "src/main.tsx",
+      "type": "blob",
+      "size": 238
+    },
+    {
+      "path": "src/spatial-core",
+      "type": "tree"
+    },
+    {
+      "path": "src/spatial-core/camera-controls.tsx",
+      "type": "blob",
+      "size": 966
+    },
+    {
+      "path": "src/spatial-core/render-boundary.tsx",
+      "type": "blob",
+      "size": 431
+    },
+    {
+      "path": "src/spatial-core/scene-registry.ts",
+      "type": "blob",
+      "size": 2487
+    },
+    {
+      "path": "src/spatial-core/spatial-mesh.tsx",
+      "type": "blob",
+      "size": 1076
+    },
+    {
+      "path": "src/spatial-core/transform.ts",
+      "type": "blob",
+      "size": 1366
+    },
+    {
+      "path": "src/spatial-core/types.ts",
+      "type": "blob",
+      "size": 536
+    },
+    {
+      "path": "src/styles.css",
+      "type": "blob",
+      "size": 5868
+    },
+    {
+      "path": "src/sun-projection",
+      "type": "tree"
+    },
+    {
+      "path": "src/sun-projection/contract.ts",
+      "type": "blob",
+      "size": 3312
+    },
+    {
+      "path": "src/sun-projection/scene.ts",
+      "type": "blob",
+      "size": 2548
+    },
+    {
+      "path": "src/sun-projection/view.tsx",
+      "type": "blob",
+      "size": 6643
+    },
+    {
+      "path": "tests",
+      "type": "tree"
+    },
+    {
+      "path": "tests/foundation.test.ts",
+      "type": "blob",
+      "size": 384
+    },
+    {
+      "path": "tests/spatial-core.test.ts",
+      "type": "blob",
+      "size": 2246
+    },
+    {
+      "path": "tests/sun-projection.test.ts",
+      "type": "blob",
+      "size": 4683
+    },
+    {
+      "path": "tests/sun_projection_browser.py",
+      "type": "blob",
+      "size": 6072
+    },
+    {
+      "path": "tsconfig.app.json",
+      "type": "blob",
+      "size": 579
+    },
+    {
+      "path": "tsconfig.json",
+      "type": "blob",
+      "size": 119
+    },
+    {
+      "path": "tsconfig.node.json",
+      "type": "blob",
+      "size": 433
+    },
+    {
+      "path": "vite.config.ts",
+      "type": "blob",
+      "size": 136
+    },
+    {
+      "path": "vitest.config.ts",
+      "type": "blob",
+      "size": 158
+    }
+  ],
+  "commits": [
+    {
+      "sha": "4f4bdb60368f5b2c410564404fdd53141ac8382e",
+      "title": "Merge pull request #1 from Form997/feat/sun-projection-0.1",
+      "date": "2026-12-27T14:39:14Z"
+    },
+    {
+      "sha": "fa84943e2b0eb2e9884186c622e515fbbb42c6ba",
+      "title": "Reuse runner Chromium to avoid upgrading system packages in browser CI",
+      "date": "2026-12-27T12:06:35Z"
+    },
+    {
+      "sha": "274ba401125c361c907c5a9963a0b362e6dedcf4",
+      "title": "Clarify projection mode and disambiguate navigation in browser check",
+      "date": "2026-12-27T12:01:27Z"
+    },
+    {
+      "sha": "beb739d72dd3b8a501069590138d36ff915b2d38",
+      "title": "Add local read-only Sun projection and synthetic landscape",
+      "date": "2026-12-27T11:59:23Z"
+    },
+    {
+      "sha": "162d2c9fb7542d06f675b6233f98e2c78829f648",
+      "title": "fix(g2): align rotation types and sync registry transforms",
+      "date": "2026-12-21T05:04:03Z"
+    },
+    {
+      "sha": "9db6d84775c737ab60f5bc39710f3b97e6e392ce",
+      "title": "style(g2): add spatial inspector and transform controls",
+      "date": "2026-12-21T04:39:47Z"
+    },
+    {
+      "sha": "2708f7f313167584da15bfff0ea2b93c4cb358e3",
+      "title": "docs(g2): document spatial core milestone",
+      "date": "2026-12-21T04:39:45Z"
+    },
+    {
+      "sha": "98a16cc3b017c2ab16305180ad5414f15b6b4a30",
+      "title": "feat(g2): connect spatial core to interactive scene",
+      "date": "2026-12-21T04:39:42Z"
+    },
+    {
+      "sha": "17d1c909b31673052305273e9a1b0d566ca93bb5",
+      "title": "feat(g2): add spatial core contracts, registry, controls, and tests",
+      "date": "2026-12-21T04:39:19Z"
+    },
+    {
+      "sha": "3351767a96bb45bfdff4f3451ec9bf23ce1b42bf",
+      "title": "feat(g2): add spatial core contracts, registry, controls, and tests",
+      "date": "2026-12-21T04:39:17Z"
+    },
+    {
+      "sha": "bd7c98f11d06d34134d84c72cc0f72d49b969233",
+      "title": "feat(g2): add spatial core contracts, registry, controls, and tests",
+      "date": "2026-12-21T04:39:15Z"
+    }
+  ],
+  "dependencies": {
+    "@react-three/fiber": "^8.17.10",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.170.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.1",
+    "vitest": "^2.1.5"
+  }
+}

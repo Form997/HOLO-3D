@@ -11,7 +11,7 @@ Introduce a renderer-independent spatial domain core and connect it to the brows
 - [x] Orbit camera controls (rotate, pan, zoom)
 - [x] Selectable scene entities and basic transform controls in the preview
 - [x] Unit tests for transform and registry invariants
-- [ ] Execute typecheck, tests, and production build in CI and inspect a passing run
+- [x] Execute typecheck, tests, and production build in CI and inspect a passing run
 - [ ] Benchmark the scene on the low-end target device
 
 ## Architecture rules
@@ -32,4 +32,4 @@ Introduce a renderer-independent spatial domain core and connect it to the brows
 Physics simulation, constraints/IK, collaborative synchronization, persistent scene storage, asset ingestion, scientific domain models, gesture recognition, and AR/VR.
 
 ## Gate status
-Implementation files and tests are authored. Runtime validation is pending until a GitHub Actions run completes successfully.
+The [G2 validation run](https://github.com/Form997/HOLO-3D/actions/runs/50732419815) passed. Hardware benchmarking remains open. See [workspace scope](workspaces.md) for the next implementation.

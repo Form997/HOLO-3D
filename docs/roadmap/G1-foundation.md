@@ -10,7 +10,7 @@ Establish the repository's architectural foundation, engineering workflow, and m
 - [x] Initial React + TypeScript + Vite app scaffold
 - [x] Minimal 3D scene shell using React Three Fiber
 - [x] Tooling configuration for typecheck, build, and unit tests
-- [ ] Local dependency install and command verification (requires execution in a Node environment)
+- [x] Local dependency install and command verification
 - [ ] Benchmark starter scene on the project's low-end target hardware
 
 ## Acceptance criteria
@@ -25,4 +25,4 @@ Establish the repository's architectural foundation, engineering workflow, and m
 GitHub OAuth integration, full project graph visualization, domain knowledge ingestion, gesture recognition, advanced shaders, spatial audio, AR/VR, and optical hologram hardware support.
 
 ## Gate status
-G1 scaffold files are authored. Runtime commands have not been executed from this connector session; acceptance tests remain pending.
+Installation, type checking, unit tests and production builds have been exercised. A low-end device benchmark remains open.

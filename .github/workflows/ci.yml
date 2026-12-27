@@ -1,4 +1,4 @@
-name: G1 Foundation CI
+name: HOLO 3D CI
 
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 20
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Typecheck
         run: npm run typecheck
       - name: Run tests
@@ -29,6 +29,8 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
+      - name: Build portable HTML
+        run: npm run portable
       - name: Set up browser-test Python
         uses: actions/setup-python@v5
         with:
@@ -41,3 +43,6 @@ jobs:
           fi
       - name: Test Sun projection browser
         run: python tests/sun_projection_browser.py
+
+      - name: Test portable workspaces offline
+        run: python tests/workspace_browser.py dist/portable/index.html

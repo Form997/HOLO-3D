@@ -27,4 +27,4 @@ Before merging:
 4. Update docs/changelog where behavior or architecture changes.
 5. Verify links and workflow status.
 
-G1 remote bootstrap has not run local CI; it is a scaffold commit only.
+Use the commands in the [README](../../README.md) for the browser checks and standalone build.
