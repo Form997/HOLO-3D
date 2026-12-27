@@ -1,6 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
-:root { font-family: "Space Grotesk", system-ui, sans-serif; color: #e7f3fb; background: #080d18; font-synthesis: none; text-rendering: optimizeLegibility; }
+:root { font-family: system-ui, sans-serif; color: #e7f3fb; background: #080d18; font-synthesis: none; text-rendering: optimizeLegibility; }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button { font: inherit; }
@@ -29,3 +28,30 @@ h1 span { color: #64d7f2; }
 .scene-caption p { color: #9bb5c6; margin: 6px 0 0; font-size: 0.8rem; line-height: 1.45; }
 footer { color: #7f9bad; font-size: 0.78rem; padding: 0 4px; }
 @media (max-width: 650px) { .topbar { align-items: flex-start; flex-direction: column; } .workspace { min-height: 620px; } .scene-panel { top: 12px; right: 12px; } .scene-caption { left: 12px; bottom: 12px; max-width: calc(100% - 24px); } footer { align-items: flex-start; flex-direction: column; } }
+
+/* The optional projection surface is separate from the mutable G2 demo. */
+.app-shell { grid-template-rows: auto auto 1fr auto; }
+.mode-switch, .projection-camera { display: flex; flex-wrap: wrap; gap: 8px; }
+.mode-switch button, .projection-camera button, .projection-inspector button { padding: 9px 12px; border-radius: 8px; border: 1px solid #31596f; color: #cce5ee; background: #102638; cursor: pointer; font-size: 0.9rem; min-height: 42px; }
+.mode-switch button[aria-pressed="true"], .projection-camera button[aria-pressed="true"] { background: #24566a; border-color: #64d7f2; color: #f1fbff; }
+.mode-switch button:focus-visible, .projection-camera button:focus-visible, .projection-inspector button:focus-visible, .projection-file input:focus-visible { outline: 3px solid #64d7f2; outline-offset: 3px; }
+.projection-workspace { min-width: 0; padding: clamp(14px, 2vw, 24px); border: 1px solid #244255; border-radius: 20px; background: #101d2a; }
+.projection-intro h2 { margin: 0; font-size: clamp(1.35rem, 2.3vw, 1.8rem); }
+.projection-intro > p:last-child { color: #b1c8d6; max-width: 820px; line-height: 1.55; }
+.projection-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+.projection-visual, .projection-inspector { min-width: 0; border: 1px solid #254456; border-radius: 12px; padding: 13px; background: #0b1723; }
+.projection-canvas { margin-top: 10px; position: relative; min-height: 300px; height: clamp(300px, 46vw, 500px); border-radius: 9px; overflow: hidden; background: #9fc9d9; }
+.projection-inspector h3 { margin: 0 0 14px; font-size: 1.1rem; }
+.projection-file { display: grid; gap: 8px; font-size: 0.9rem; color: #b7d0df; margin-bottom: 12px; }
+.projection-file input { width: 100%; min-width: 0; font: inherit; padding: 8px; color: #d7eef4; border: 1px solid #31596f; border-radius: 7px; }
+.projection-inspector button:disabled { cursor: not-allowed; opacity: 0.45; }
+.projection-message { font-size: 0.9rem; color: #cce5ee; line-height: 1.5; }
+.projection-status { border: 1px solid #426a7b; padding: 10px; border-radius: 8px; color: #e7f3fb; font-weight: 700; }
+.projection-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.9rem; line-height: 1.4; }
+.projection-facts dt { color: #acc2cf; }
+.projection-facts dd { color: #f0f7fa; margin: 0; }
+.projection-note, .projection-hash { color: #b1c8d6; font-size: 0.85rem; line-height: 1.5; overflow-wrap: anywhere; }
+.projection-hash code { color: #c4f3f9; }
+.projection-fallback { color: #183849; padding: 18px; font-weight: 700; }
+@media (max-width: 900px) { .projection-grid { grid-template-columns: minmax(0, 1fr); } }
+.core-fallback { color: #cce5ee; padding: 20px; max-width: 50%; line-height: 1.5; }

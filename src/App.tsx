@@ -1,5 +1,8 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useState } from "react";
+import { SunProjectionView } from "./sun-projection/view";
+import { RenderBoundary } from "./spatial-core/render-boundary";
+import { SpatialMesh } from "./spatial-core/spatial-mesh";
 import { CameraControls } from "./spatial-core/camera-controls";
 import { SceneRegistry } from "./spatial-core/scene-registry";
 import { translateTransform } from "./spatial-core/transform";
@@ -19,37 +22,6 @@ registry.addEntity({
   id: "node-b", name: "Knowledge Space node", kind: "sphere", color: "#55d6a5",
   transform: { ...IDENTITY_TRANSFORM, position: [2.2, 0.55, 0], scale: [0.72, 0.72, 0.72] },
 });
-
-function SpatialMesh({ entity, selected, onSelect }: {
-  entity: SpatialEntity;
-  selected: boolean;
-  onSelect: (id: string) => void;
-}) {
-  const geometry = useMemo(() => {
-    if (entity.kind === "box") return <boxGeometry args={[1, 1, 1]} />;
-    if (entity.kind === "sphere") return <sphereGeometry args={[1, 32, 24]} />;
-    return <icosahedronGeometry args={[1, 1]} />;
-  }, [entity.kind]);
-
-  return (
-    <mesh
-      position={entity.transform.position}
-      rotation={[...entity.transform.rotation] as [number, number, number]}
-      scale={entity.transform.scale}
-      onClick={(event) => { event.stopPropagation(); onSelect(entity.id); }}
-    >
-      {geometry}
-      <meshStandardMaterial
-        color={entity.color}
-        emissive={selected ? entity.color : "#000000"}
-        emissiveIntensity={selected ? 0.28 : 0}
-        roughness={0.34}
-        metalness={0.22}
-        wireframe={entity.kind === "icosahedron"}
-      />
-    </mesh>
-  );
-}
 
 function SpatialScene({ entities, selectedId, onSelect }: {
   entities: SpatialEntity[];
@@ -73,6 +45,7 @@ function SpatialScene({ entities, selectedId, onSelect }: {
 }
 
 export default function App() {
+  const [mode, setMode] = useState<"core" | "sun">("core");
   const [entities, setEntities] = useState<SpatialEntity[]>(() => registry.listEntities());
   const [selectedId, setSelectedId] = useState("core");
   const selected = entities.find((entity) => entity.id === selectedId);
@@ -95,12 +68,18 @@ export default function App() {
         </div>
         <span className="status">Core systems active</span>
       </header>
-      <section className="workspace" aria-label="HOLO 3D spatial core scene">
-        <Canvas camera={{ position: [5, 4, 7], fov: 48 }} onPointerMissed={() => setSelectedId("")}>
+      <nav className="mode-switch" aria-label="Không gian hiển thị">
+        <button type="button" aria-pressed={mode === "core"} onClick={() => setMode("core")}>Spatial Core</button>
+        <button type="button" aria-pressed={mode === "sun"} onClick={() => setMode("sun")}>Sun · Phong cảnh</button>
+      </nav>
+      {mode === "sun" ? <SunProjectionView /> : <section className="workspace" aria-label="HOLO 3D spatial core scene">
+        <RenderBoundary fallback={<p className="core-fallback">WebGL unavailable. Scene registry and keyboard controls remain available.</p>}>
+        <Canvas camera={{ position: [5, 4, 7], fov: 48 }} onPointerMissed={() => setSelectedId("")} fallback={<p className="core-fallback">WebGL unavailable.</p>}>
           <Suspense fallback={null}>
             <SpatialScene entities={entities} selectedId={selectedId} onSelect={setSelectedId} />
           </Suspense>
         </Canvas>
+        </RenderBoundary>
         <aside className="scene-panel" aria-label="Spatial object controls">
           <p className="panel-label">SCENE REGISTRY</p>
           <strong>{entities.length} entities</strong>
@@ -138,7 +117,7 @@ export default function App() {
           <strong>Shared Spatial Core</strong>
           <p>One scene registry and transform model for Project Space and Knowledge Space.</p>
         </div>
-      </section>
+      </section>}
       <footer>
         <span>Modular Monolith</span>
         <span>Three.js · React Three Fiber · WebGL</span>
