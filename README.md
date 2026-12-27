@@ -27,6 +27,10 @@ The initial product is a 3D interface rendered on a conventional flat display. I
 
 See [G2 plan](docs/roadmap/G2-spatial-core.md) and [Architecture](docs/architecture/overview.md).
 
+## Bản chiếu Sun · tùy chọn
+
+Phong cảnh tổng hợp trên màn hình và một biểu trưng hình học chỉ đọc từ tệp cục bộ Sun (tối đa 8 KiB). Không điều khiển Sun, không dùng cảm biến, không mô tả sự sống thật hay hologram quang học. [Hợp đồng và hướng dẫn](docs/architecture/sun-projection.md).
+
 ## Proposed baseline
 
 - TypeScript, React, Vite
