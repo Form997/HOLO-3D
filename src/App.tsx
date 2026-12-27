@@ -1,127 +1,299 @@
-import { Canvas } from "@react-three/fiber";
-import { Suspense, useState } from "react";
-import { SunProjectionView } from "./sun-projection/view";
-import { RenderBoundary } from "./spatial-core/render-boundary";
-import { SpatialMesh } from "./spatial-core/spatial-mesh";
-import { CameraControls } from "./spatial-core/camera-controls";
-import { SceneRegistry } from "./spatial-core/scene-registry";
-import { translateTransform } from "./spatial-core/transform";
-import { IDENTITY_TRANSFORM, type SpatialEntity, type Vec3 } from "./spatial-core/types";
+import { lazy, Suspense, useEffect, useReducer, useRef, useState } from "react";
+import {
+  Atom,
+  Box,
+  ChevronDown,
+  CircleHelp,
+  Download,
+  FileBox,
+  FolderOpen,
+  GitFork,
+  Hand,
+  Leaf,
+  Mouse,
+  RotateCcw,
+  Sun,
+  X,
+} from "lucide-react";
+import { Inspector } from "./editor/inspector";
+import { edit, FORMAT, MAX_BYTES, parseScene, start } from "./editor/model";
+import { Stage, IconButton } from "./scene/stage";
+import { ProjectView } from "./project-space/view";
+import { KnowledgeView } from "./knowledge-space/view";
 
-const registry = new SceneRegistry();
-registry.addScene({ id: "holo-main", name: "HOLO Main Scene", entityIds: ["core", "node-a", "node-b"] });
-registry.addEntity({
-  id: "core", name: "Spatial Core", kind: "icosahedron", color: "#45c9e8",
-  transform: { ...IDENTITY_TRANSFORM, position: [0, 1.25, 0], scale: [1.05, 1.05, 1.05] },
-});
-registry.addEntity({
-  id: "node-a", name: "Project Space node", kind: "box", color: "#8b9cff",
-  transform: { ...IDENTITY_TRANSFORM, position: [-2.2, 0.55, 0], scale: [0.9, 0.9, 0.9] },
-});
-registry.addEntity({
-  id: "node-b", name: "Knowledge Space node", kind: "sphere", color: "#55d6a5",
-  transform: { ...IDENTITY_TRANSFORM, position: [2.2, 0.55, 0], scale: [0.72, 0.72, 0.72] },
-});
-
-function SpatialScene({ entities, selectedId, onSelect }: {
-  entities: SpatialEntity[];
-  selectedId: string;
-  onSelect: (id: string) => void;
-}) {
+const Assets = lazy(() => import("./assets/view").then((module) => ({ default: module.AssetView })));
+const SunView = lazy(() =>
+  import("./sun-projection/view").then((module) => ({ default: module.SunProjectionView })),
+);
+const modes = [
+  { id: "studio", title: "Không gian", icon: Box },
+  { id: "project", title: "Dự án", icon: GitFork },
+  { id: "knowledge", title: "Tri thức", icon: Atom },
+  { id: "sun", title: "Sun", icon: Sun },
+] as const;
+type Mode = (typeof modes)[number]["id"] | "assets";
+function Logo() {
   return (
-    <>
-      <color attach="background" args={["#080d18"]} />
-      <ambientLight intensity={0.65} />
-      <directionalLight position={[4, 5, 3]} intensity={1.4} />
-      <pointLight position={[-4, 2, -3]} intensity={0.7} color="#397caa" />
-      <gridHelper args={[14, 28, "#1b7890", "#142b3b"]} />
-      <axesHelper args={[2]} />
-      {entities.map((entity) => (
-        <SpatialMesh key={entity.id} entity={entity} selected={entity.id === selectedId} onSelect={onSelect} />
-      ))}
-      <CameraControls />
-    </>
+    <div className="brand">
+      <svg
+        viewBox="0 0 40 42"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 2 37 11.5V30.5L20 40 3 30.5V11.5Z M3 11.5 20 21 37 11.5M20 21V40" />
+        <path d="m20 10 10 5.7v10.6L20 32l-10-5.7V15.7Z" fill="currentColor" fillOpacity=".23" />
+      </svg>
+      <h1>
+        HOLO <span>3D</span>
+        <small>HAI ĐẤT</small>
+      </h1>
+    </div>
   );
 }
 
 export default function App() {
-  const [mode, setMode] = useState<"core" | "sun">("core");
-  const [entities, setEntities] = useState<SpatialEntity[]>(() => registry.listEntities());
-  const [selectedId, setSelectedId] = useState("core");
-  const selected = entities.find((entity) => entity.id === selectedId);
+  const [mode, setMode] = useState<Mode>("studio");
+  const [history, dispatch] = useReducer(edit, undefined, start);
+  const [lite, setLite] = useState(() => matchMedia("(max-width: 760px)").matches);
+  const [notice, notify] = useState("");
+  const file = useRef<HTMLInputElement>(null);
+  const help = useRef<HTMLDialogElement>(null);
+  const menu = useRef<HTMLDetailsElement>(null);
+  const ticket = useRef(0);
+  const { items, id } = history.current;
+  function close() {
+    if (menu.current) menu.current.open = false;
+  }
+  useEffect(() => {
+    const outside = (event: Event) => {
+      if (!menu.current?.contains(event.target as Node)) close();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      if (
+        mode !== "studio" ||
+        help.current?.open ||
+        (e.target as HTMLElement)?.matches("input, select, textarea")
+      )
+        return;
+      if (e.ctrlKey || e.metaKey) {
+        if (["z", "y"].includes(e.key.toLowerCase())) {
+          e.preventDefault();
+          dispatch({ type: e.shiftKey || e.key.toLowerCase() === "y" ? "redo" : "undo" });
+        }
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    window.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      window.removeEventListener("keydown", key);
+    };
+  }, [mode]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => notify(""), 6000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
-  const moveSelected = (delta: Vec3) => {
-    if (!selected) return;
-    registry.updateTransform(
-      selectedId,
-      translateTransform(selected.transform, delta),
-    );
-    setEntities(registry.listEntities());
-  };
-
+  async function readScene(f: File) {
+    const current = ++ticket.current;
+    try {
+      if (f.size > MAX_BYTES) throw new Error("Tệp vượt quá 64 KiB.");
+      const parsed = parseScene(new TextDecoder("utf-8", { fatal: true }).decode(await f.arrayBuffer()));
+      if (current === ticket.current) {
+        dispatch({ type: "load", items: parsed });
+        notify("Đã mở cảnh · " + parsed.length + " vật thể.");
+      }
+    } catch (err) {
+      if (current === ticket.current)
+        notify(
+          err instanceof SyntaxError || err instanceof TypeError
+            ? "Tệp JSON không hợp lệ. Cảnh hiện tại được giữ nguyên."
+            : (err as Error).message,
+        );
+    }
+  }
+  function save() {
+    close();
+    const blob = new Blob([JSON.stringify({ format: FORMAT, entities: items }, null, 2)], {
+      type: "application/json",
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "HOLO-3D.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
   return (
     <main className="app-shell">
       <header className="topbar">
-        <div>
-          <p className="eyebrow">SPATIAL CORE · G2</p>
-          <h1>HAI ĐẤT <span>HOLO 3D</span></h1>
-        </div>
-        <span className="status">{mode === "sun" ? "Chỉ đọc · không chạy Sun" : "Core systems active"}</span>
-      </header>
-      <nav className="mode-switch" aria-label="Không gian hiển thị">
-        <button type="button" aria-pressed={mode === "core"} onClick={() => setMode("core")}>Spatial Core</button>
-        <button type="button" aria-pressed={mode === "sun"} onClick={() => setMode("sun")}>Sun · Phong cảnh</button>
-      </nav>
-      {mode === "sun" ? <SunProjectionView /> : <section className="workspace" aria-label="HOLO 3D spatial core scene">
-        <RenderBoundary fallback={<p className="core-fallback">WebGL unavailable. Scene registry and keyboard controls remain available.</p>}>
-        <Canvas camera={{ position: [5, 4, 7], fov: 48 }} onPointerMissed={() => setSelectedId("")} fallback={<p className="core-fallback">WebGL unavailable.</p>}>
-          <Suspense fallback={null}>
-            <SpatialScene entities={entities} selectedId={selectedId} onSelect={setSelectedId} />
-          </Suspense>
-        </Canvas>
-        </RenderBoundary>
-        <aside className="scene-panel" aria-label="Spatial object controls">
-          <p className="panel-label">SCENE REGISTRY</p>
-          <strong>{entities.length} entities</strong>
-          <div className="entity-list">
-            {entities.map((entity) => (
-              <button
-                className={entity.id === selectedId ? "entity-button active" : "entity-button"}
-                key={entity.id}
-                onClick={() => setSelectedId(entity.id)}
-                type="button"
-              >
-                <span className="entity-dot" style={{ background: entity.color }} />
-                {entity.name}
-              </button>
-            ))}
-          </div>
-          <div className="panel-divider" />
-          <p className="panel-label">TRANSLATE SELECTED</p>
-          <strong>{selected?.name ?? "No selection"}</strong>
-          <div className="axis-controls">
-            <button type="button" disabled={!selected} onClick={() => moveSelected([-0.25, 0, 0])}>X−</button>
-            <button type="button" disabled={!selected} onClick={() => moveSelected([0.25, 0, 0])}>X+</button>
-            <button type="button" disabled={!selected} onClick={() => moveSelected([0, 0.25, 0])}>Y+</button>
-            <button type="button" disabled={!selected} onClick={() => moveSelected([0, 0, -0.25])}>Z−</button>
-            <button type="button" disabled={!selected} onClick={() => moveSelected([0, 0, 0.25])}>Z+</button>
-          </div>
-          {selected && (
-            <p className="coordinates">
-              Position: {selected.transform.position.map((value) => value.toFixed(2)).join(" · ")}
-            </p>
+        <Logo />
+        <nav className="mode-switch" aria-label="Không gian hiển thị">
+          {modes.map(({ id: key, title, icon: Glyph }) => (
+            <button
+              key={key}
+              aria-pressed={mode === key}
+              aria-label={
+                key === "studio"
+                  ? "Không gian · Spatial Core"
+                  : key === "sun"
+                    ? "Sun · Phong cảnh"
+                    : title
+              }
+              onClick={() => {
+                ++ticket.current;
+                setMode(key);
+                notify("");
+              }}
+            >
+              <Glyph />
+              {title}
+            </button>
+          ))}
+        </nav>
+        <div className="actions row">
+          {mode === "studio" && (
+            <>
+              <details ref={menu} className="menu">
+                <summary>
+                  <FileBox />
+                  Tệp
+                  <ChevronDown />
+                </summary>
+                <div>
+                  <button
+                    onClick={() => {
+                      close();
+                      file.current?.click();
+                    }}
+                  >
+                    <FolderOpen />
+                    Mở cảnh JSON
+                  </button>
+                  <button
+                    onClick={() => {
+                      close();
+                      setMode("assets");
+                    }}
+                  >
+                    <FileBox />
+                    Mô hình và âm thanh
+                  </button>
+                  <button onClick={save}>
+                    <Download />
+                    Tải cảnh JSON
+                  </button>
+                  <button
+                    onClick={() => {
+                      close();
+                      dispatch({ type: "restore" });
+                    }}
+                  >
+                    <RotateCcw />
+                    Khôi phục cảnh mẫu
+                  </button>
+                </div>
+              </details>
+              <input
+                hidden
+                type="file"
+                ref={file}
+                accept=".json,application/json"
+                aria-label="Tệp cảnh HOLO"
+                onChange={(e) => {
+                  const f = e.currentTarget.files?.[0];
+                  e.currentTarget.value = "";
+                  if (f) void readScene(f);
+                }}
+              />
+            </>
           )}
-          <p className="control-hint">Drag to orbit · right-drag to pan · scroll to zoom</p>
-        </aside>
-        <div className="scene-caption">
-          <strong>Shared Spatial Core</strong>
-          <p>One scene registry and transform model for Project Space and Knowledge Space.</p>
+          <IconButton
+            title="Tiết kiệm đồ họa"
+            active={lite}
+            onClick={() => {
+              setLite(!lite);
+              notify(lite ? "Đồ họa tiêu chuẩn" : "Đồ họa tiết kiệm");
+            }}
+          >
+            <Leaf />
+          </IconButton>
+          <IconButton title="Hướng dẫn" onClick={() => help.current?.showModal()}>
+            <CircleHelp />
+          </IconButton>
         </div>
-      </section>}
+      </header>
+      <Suspense fallback={<p>Đang mở không gian…</p>}>
+        {mode === "studio" && (
+          <Stage
+            type="studio"
+            title="Xưởng 3D"
+            caption={items.length + " vật thể"}
+            nodes={items}
+            edges={[
+              ["core", "project"],
+              ["core", "knowledge"],
+            ]}
+            selected={id}
+            onSelect={(id) => dispatch({ type: "select", id })}
+            lite={lite}
+          >
+            <Inspector history={history} dispatch={dispatch} open={setMode} />
+          </Stage>
+        )}
+        {mode === "assets" && <Assets lite={lite} back={() => setMode("studio")} />}
+        {mode === "project" && <ProjectView lite={lite} />}
+        {mode === "knowledge" && <KnowledgeView lite={lite} />}
+        {mode === "sun" && <SunView />}
+      </Suspense>
+      {notice && (
+        <p className="toast" role="status">
+          {notice}
+        </p>
+      )}
       <footer>
-        <span>Modular Monolith</span>
-        <span>Three.js · React Three Fiber · WebGL</span>
+        <span>
+          <Mouse />
+          Kéo để xoay
+        </span>
+        <span>Cuộn để thu phóng</span>
+        <span>Chuột phải để di chuyển</span>
+        <span className="mobile">
+          <Hand />
+          Kéo để xoay · Chụm hai ngón để thu phóng
+        </span>
+        <span className="version">{mode === "sun" ? "Bản chiếu chỉ đọc" : "HOLO 3D  ·  v0.2"}</span>
       </footer>
+      <dialog ref={help} aria-label="Hướng dẫn sử dụng">
+        <div className="row">
+          <h2>Hướng dẫn</h2>
+          <span className="grow" />
+          <IconButton title="Đóng" onClick={() => help.current?.close()}>
+            <X />
+          </IconButton>
+        </div>
+        <p>
+          <b>Khám phá.</b> Chạm vật thể hoặc chọn tên trong danh sách. Kéo để xoay, cuộn hoặc chụm hai
+          ngón để thu phóng. Kéo bằng hai ngón để dịch góc nhìn.
+        </p>
+        <p>
+          <b>Xưởng 3D.</b> Nhập tọa độ, góc theo độ hoặc tỉ lệ theo từng trục. Dùng Ctrl/⌘ + Z để hoàn
+          tác và Ctrl/⌘ + Shift + Z để làm lại. Dùng Tệp để lưu cảnh trước khi đóng trang hoặc xem riêng
+          mô hình GLB và thử âm thanh.
+        </p>
+        <p>
+          <b>Dự án.</b> Chọn thư mục rồi nhấn Vào thư mục. Tải kho liên hệ trực tiếp với GitHub để đọc
+          kho công khai. Chế độ Tri thức có thể tra ký hiệu SI và so sánh hành tinh ngoại tuyến.
+        </p>
+        <p>
+          <b>Hiệu năng.</b> Nút lá giảm độ phân giải và số hạt. Dùng phím Tab để tới các nút điều khiển.
+          Esc đóng bảng hoặc thu nhỏ cảnh.
+        </p>
+      </dialog>
     </main>
   );
 }

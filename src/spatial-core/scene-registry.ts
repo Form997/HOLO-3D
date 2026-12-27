@@ -1,3 +1,4 @@
+import { validated } from "./transform";
 import type { SceneDefinition, SpatialEntity, SpatialTransform } from "./types";
 
 export class SceneRegistry {
@@ -8,6 +9,10 @@ export class SceneRegistry {
     if (this.scenes.has(scene.id)) {
       throw new Error(`Scene "${scene.id}" already exists`);
     }
+    const ids = new Set(scene.entityIds);
+    if (ids.size !== scene.entityIds.length || [...ids].some((id) => !this.entities.has(id))) {
+      throw new Error("Scene references must be unique registered entities");
+    }
     this.scenes.set(scene.id, { ...scene, entityIds: [...scene.entityIds] });
   }
 
@@ -17,23 +22,22 @@ export class SceneRegistry {
   }
 
   addEntity(entity: SpatialEntity): void {
+    if (!entity.id.trim()) throw new Error("Missing entity ID");
     if (this.entities.has(entity.id)) {
       throw new Error(`Entity "${entity.id}" already exists`);
     }
-    if (entity.parentId && !this.entities.has(entity.parentId)) {
+    if (entity.parentId !== undefined && !this.entities.has(entity.parentId)) {
       throw new Error(`Parent entity "${entity.parentId}" does not exist`);
     }
     this.entities.set(entity.id, {
       ...entity,
-      transform: this.cloneTransform(entity.transform),
+      transform: this.cloneTransform(validated(entity.transform)),
     });
   }
 
   getEntity(id: string): SpatialEntity | undefined {
     const entity = this.entities.get(id);
-    return entity
-      ? { ...entity, transform: this.cloneTransform(entity.transform) }
-      : undefined;
+    return entity ? { ...entity, transform: this.cloneTransform(entity.transform) } : undefined;
   }
 
   listEntities(): SpatialEntity[] {
@@ -50,20 +54,21 @@ export class SceneRegistry {
     }
     this.entities.set(id, {
       ...entity,
-      transform: this.cloneTransform(transform),
+      transform: this.cloneTransform(validated(transform)),
     });
   }
 
   removeEntity(id: string, recursive = false): void {
     if (!this.entities.has(id)) return;
-    const children = [...this.entities.values()].filter(
-      (entity) => entity.parentId === id,
-    );
+    const children = [...this.entities.values()].filter((entity) => entity.parentId === id);
     if (children.length > 0 && !recursive) {
       throw new Error(`Entity "${id}" has children; use recursive removal`);
     }
     for (const child of children) this.removeEntity(child.id, true);
     this.entities.delete(id);
+    for (const scene of this.scenes.values()) {
+      scene.entityIds = scene.entityIds.filter((entityId) => entityId !== id);
+    }
   }
 
   private cloneTransform(transform: SpatialTransform): SpatialTransform {

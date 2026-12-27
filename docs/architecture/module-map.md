@@ -1,6 +1,6 @@
 # Module Map
 
-This is the intended logical map. G1 creates the initial app shell and documents future module boundaries; listed future modules are not represented as completed implementations.
+This is the intended logical map. See [0.2 scope and remaining work](../roadmap/workspaces.md) for implemented features and limitations at each gate.
 
 | Module | Responsibility | Gate |
 |---|---|---|
@@ -25,3 +25,12 @@ This is the intended logical map. G1 creates the initial app shell and documents
 - `ProjectRecord`: provider ID, repository identity, synchronized timestamp, access scope.
 
 Contracts are to be implemented with validation before external or user-supplied records are accepted.
+
+
+## Source locations in 0.2
+
+- `src/App.tsx` and `src/editor` host navigation, scene history and inspector state.
+- `src/spatial-core` owns spatial contracts, registry and transform operations.
+- `src/scene` projects entities, links and captions into a shared R3F viewport. The Sun viewer reuses the core mesh renderer with its own read-only controls.
+- `src/project-space` holds the public GitHub adapter and pinned snapshot. `src/knowledge-space` contains the independent reference catalog and local query logic.
+- `src/assets` processes user-selected models and audio. `src/sun-projection` accepts its own bounded JSON contract only.

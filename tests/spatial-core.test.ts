@@ -35,7 +35,7 @@ describe("SceneRegistry", () => {
     const registry = new SceneRegistry();
     registry.addEntity(entity("root"));
     const retrieved = registry.getEntity("root");
-    retrieved?.transform.position.splice(0, 1, 99);
+    Reflect.set(retrieved!.transform.position, 0, 99);
 
     expect(registry.getEntity("root")?.transform.position).toEqual([0, 0, 0]);
   });
@@ -54,5 +54,36 @@ describe("SceneRegistry", () => {
     const registry = new SceneRegistry();
     registry.addEntity(entity("same"));
     expect(() => registry.addEntity(entity("same"))).toThrow();
+  });
+});
+
+describe("Scene reference integrity", () => {
+  it("rejects invalid membership and prunes deleted descendants in every scene", () => {
+    const r = new SceneRegistry();
+    r.addEntity(entity("a"));
+    r.addEntity(entity("b", "a"));
+    r.addEntity(entity("c", "b"));
+    const add = (id: string, ...entityIds: string[]) => r.addScene({ id, name: id, entityIds });
+    expect(() => add("bad", "a", "ghost")).toThrow();
+    expect(() => add("bad", "a", "a")).toThrow();
+    add("first", "a", "b", "c");
+    add("second", "c");
+    expect(() => r.removeEntity("b")).toThrow();
+    expect(r.getScene("first")?.entityIds).toEqual(["a", "b", "c"]);
+    r.removeEntity("b", true);
+    expect(r.getScene("first")?.entityIds).toEqual(["a"]);
+    expect(r.getScene("second")?.entityIds).toEqual([]);
+  });
+  it("rejects invalid transform writes and overflow before changing state", () => {
+    const r = new SceneRegistry();
+    r.addEntity(entity("a"));
+    expect(() => r.updateTransform("a", { ...IDENTITY_TRANSFORM, scale: [1, -1, 1] })).toThrow();
+    expect(() =>
+      r.addEntity({ ...entity("b"), transform: { ...IDENTITY_TRANSFORM, position: [NaN, 0, 0] } }),
+    ).toThrow();
+    expect(r.getEntity("a")?.transform).toEqual(IDENTITY_TRANSFORM);
+    expect(() =>
+      scaleTransform({ ...IDENTITY_TRANSFORM, scale: [3, 1, 1] }, [Number.MAX_VALUE, 1, 1]),
+    ).toThrow();
   });
 });

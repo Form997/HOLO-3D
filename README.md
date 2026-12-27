@@ -1,70 +1,58 @@
 # HAI ĐẤT HOLO 3D
 
-A modular 3D spatial environment for GitHub project visualization and multidomain scientific knowledge exploration.
+HOLO 3D là ứng dụng tiếng Việt để dựng cảnh, duyệt cấu trúc kho GitHub và khám phá dữ liệu khoa học trên màn hình. Phiên bản 0.2 có bản web và bản HTML độc lập. Thiết bị thiếu WebGL 2 vẫn có thể dùng danh sách và bảng thông tin.
 
-> **Status:** G2 — Spatial Core implementation authored; CI validation pending.
+## Chạy thử
 
-## Vision
+Dùng Node.js 20, 22 hoặc 24 cùng npm. Từ thư mục gốc, chạy
 
-HOLO 3D combines two first-class spatial environments:
-
-- **HOLO Project Space:** explore repositories, modules, directories, files, branches, commits, issues, pull requests, releases, dependencies, and project state in a spatial scene.
-- **HOLO Knowledge Space:** explore structured and provenance-aware knowledge across mathematics, physics, chemistry, biology, language, audio, medicine, agriculture, engineering, environment, history, and other domains.
-
-The initial product is a 3D interface rendered on a conventional flat display. It is not an optical hologram; optical projection and AR/VR require compatible hardware and are future extensions.
-
-## Current milestone
-
-### G2 — Spatial Core
-
-- Stable spatial entity and transform contracts.
-- Scene registry with duplicate-ID, parent-reference, and safe-removal checks.
-- Immutable translation, rotation, and scale operations.
-- Shared React Three Fiber scene renderer.
-- Selectable 3D entities and basic axis translation controls.
-- Orbit camera: rotate, pan, and zoom.
-- Unit tests for core transform and registry behavior.
-
-See [G2 plan](docs/roadmap/G2-spatial-core.md) and [Architecture](docs/architecture/overview.md).
-
-## Bản chiếu Sun · tùy chọn
-
-Phong cảnh tổng hợp trên màn hình và một biểu trưng hình học chỉ đọc từ tệp cục bộ Sun (tối đa 8 KiB). Không điều khiển Sun, không dùng cảm biến, không mô tả sự sống thật hay hologram quang học. [Hợp đồng và hướng dẫn](docs/architecture/sun-projection.md).
-
-## Proposed baseline
-
-- TypeScript, React, Vite
-- Three.js with React Three Fiber for scene composition
-- WebGL 2 baseline; WebGPU as an optional future renderer
-- glTF/GLB as the preferred interoperable 3D asset format
-- Modular Monolith architecture with explicit module boundaries
-
-## Development
-
-Prerequisites: Node.js 20+ and npm.
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
-npm run typecheck
-npm run build
-npm test
 ```
 
-## Project principles
+Mở địa chỉ Vite in ra. Để tạo bản có thể chép sang máy khác, chạy `npm run portable` rồi mở `dist/portable/index.html` bằng trình duyệt. Tệp chứa mã, kiểu chữ và thông báo giấy phép. Có thể dùng khi ngoại tuyến. Chỉ cần mạng khi tải kho công khai hoặc theo một liên kết bên ngoài.
 
-1. Evidence before claims: no fabricated repository state, scientific facts, API behavior, or test results.
-2. Traceability: assets and knowledge records must preserve source, license, and provenance metadata.
-3. Modular boundaries: Project Space and Knowledge Space share a Spatial Core; domain logic remains separated.
-4. Progressive performance: support low-end devices through quality tiers, lazy loading, and scene budgets.
-5. Accessibility: provide non-gesture controls and readable alternatives to spatial-only content.
-6. Security: integrations use least privilege; secrets never enter source control.
+## Các thao tác chính
 
-## License
+- **Không gian** — Chọn tên hoặc chạm vật thể. Kéo để xoay, chụm hai ngón hoặc cuộn để thu phóng. Chọn Di chuyển, Xoay (độ) hoặc Tỉ lệ rồi nhập giá trị từng trục. Có thể đổi tên, màu, nhân bản, xóa, đặt lại hoặc hoàn tác đến 50 lần. Nút lá bật mức đồ họa tiết kiệm.
+- **Tệp** — Tải hoặc mở cảnh JSON. Cảnh chỉ nằm trong bộ nhớ cho đến khi bạn tải tệp. Trong mục Mô hình và âm thanh, thử riêng một mô hình GLB hoặc tệp âm thanh cục bộ. Các tệp này không đi kèm cảnh JSON.
+- **Dự án** — Duyệt bản chụp [Form997/HOLO-3D tại 4f4bdb6](https://github.com/Form997/HOLO-3D/tree/4f4bdb60368f5b2c410564404fdd53141ac8382e), chọn thư mục rồi nhấn **Vào thư mục**. Tìm kiếm gồm cả thư mục con. Nhập tên chủ kho/tên kho hoặc URL GitHub và bấm **Tải kho** để đọc dữ liệu công khai. Có thể chuyển nhánh, xem tệp, commit, vấn đề, pull request, bản phát hành và gói npm. Nhãn thời gian và mã commit phân biệt bản chụp với lần tải mới.
+- **Tri thức** — Chọn đại lượng để so sánh tám hành tinh hoặc xem quan hệ giữa 35 đại lượng và đơn vị SI. Thử “Hành tinh nào lớn nhất?”, “Khối lượng Sao Hỏa” hay “Đơn vị đo lực là gì?”. Kết quả được tính từ hai bảng có liên kết nguồn. Tra cứu theo mẫu cục bộ chỉ trả lời các dạng được hỗ trợ.
+- **Sun** — [Xem bản chiếu 0.1](docs/architecture/sun-projection.md) từ tệp cục bộ. HOLO chỉ đọc dữ liệu và không phát lệnh cho Sun.
 
-Apache-2.0. See [LICENSE](LICENSE).
+Dùng Tab và Enter để thao tác không cần chuột. Ctrl/⌘ + Z hoàn tác trong xưởng, Ctrl/⌘ + Shift + Z làm lại. Esc đóng hướng dẫn hoặc thoát chế độ xem mở rộng.
 
-## Changelog
+## Kiểm thử và đóng gói
 
-- **2026-12-21 — G1:** repository bootstrap, architecture outline, module map, Git workflow, roadmap, starter application, and CI workflow.
-- **2026-12-21 — G2:** spatial contracts, scene registry, immutable transform operations, camera controls, selectable scene entities, axis translation UI, and core tests authored. CI execution remains to be verified.
+```sh
+npm run typecheck
+npm test
+npm run build
+npm run portable
+npm audit
+npm run preview
+```
+
+Bản web nằm ở `dist/`. Chạy build trước portable vì Vite dọn thư mục đích. Để kiểm tra Chromium, cài Python 3.11+ và Playwright trong môi trường ảo. Nếu máy đã có Google Chrome, có thể bỏ bước tải Chromium.
+
+```sh
+python -m pip install playwright==1.51.0
+python -m playwright install chromium
+python tests/sun_projection_browser.py
+python tests/workspace_browser.py dist/portable/index.html
+```
+
+## Kiến trúc và phạm vi
+
+Dự án dùng React, TypeScript, Vite, React Three Fiber và Three.js. [Thiết kế](docs/architecture/overview.md) · [Bản đồ mô-đun](docs/architecture/module-map.md) · [Giới hạn và nguồn dữ liệu](docs/roadmap/workspaces.md) · [Quy trình Git](docs/engineering/git-workflow.md).
+
+Ứng dụng hiển thị 3D trên màn hình. Chế độ kính VR là thử nghiệm. Chưa đánh giá tốc độ trên điện thoại cấu hình thấp hoặc xác minh bằng kính thật. Hologram quang học, nhận diện cử chỉ qua camera, chuyển ảnh thành mô hình, đồng bộ nhiều người và đăng nhập kho riêng còn ngoài phạm vi bản này.
+
+## Lịch sử
+
+- **2026-12-27 · 0.2** — Hai không gian Dự án và Tri thức, xưởng chỉnh cảnh, xem GLB và âm thanh, kiểm thử trình duyệt, đóng gói ngoại tuyến.
+- **2026-12-27 · Sun 0.1** — Bản chiếu tệp chỉ đọc và phong cảnh tùy chọn.
+- **2026-12-21 · G1–G2** — Khung ứng dụng, bộ quản lý cảnh, phép biến đổi và điều khiển camera.
+
+Mã dự án dùng [Apache-2.0](LICENSE). Thông báo tác quyền thư viện được ghép vào HTML khi build. Dữ liệu và tệp bên ngoài giữ điều kiện của nguồn tương ứng.
