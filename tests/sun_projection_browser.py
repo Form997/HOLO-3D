@@ -48,7 +48,7 @@ def main():
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on("request", lambda r: outbound.append(r.url) if not r.url.startswith(base) else None)
             page.goto(base)
-            expect(page.get_by_role("button", name="Spatial Core")).to_have_attribute("aria-pressed", "true")
+            expect(page.get_by_role("navigation", name="Không gian hiển thị").get_by_role("button", name="Spatial Core")).to_have_attribute("aria-pressed", "true")
             expect(page.locator(".workspace canvas")).to_be_visible()
             page.get_by_role("button", name="Sun · Phong cảnh").focus()
             page.keyboard.press("Enter")
@@ -80,7 +80,7 @@ def main():
             page.get_by_role("button", name="Bỏ bản chiếu khỏi giao diện").click()
             expect(page.get_by_test_id("projection-status")).to_have_count(0)
             expect(page.get_by_role("status")).to_contain_text("Không thay đổi Sun")
-            page.get_by_role("button", name="Spatial Core").click()
+            page.get_by_role("navigation", name="Không gian hiển thị").get_by_role("button", name="Spatial Core").click()
             expect(page.locator(".workspace canvas")).to_be_visible()
             assert not outbound, outbound
             assert not errors, errors

@@ -66,7 +66,7 @@ export default function App() {
           <p className="eyebrow">SPATIAL CORE · G2</p>
           <h1>HAI ĐẤT <span>HOLO 3D</span></h1>
         </div>
-        <span className="status">Core systems active</span>
+        <span className="status">{mode === "sun" ? "Chỉ đọc · không chạy Sun" : "Core systems active"}</span>
       </header>
       <nav className="mode-switch" aria-label="Không gian hiển thị">
         <button type="button" aria-pressed={mode === "core"} onClick={() => setMode("core")}>Spatial Core</button>
