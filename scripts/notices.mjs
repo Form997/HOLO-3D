@@ -3,8 +3,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const target = process.argv[2];
-const read = (name) => readFileSync(name, "utf8");
-const notices = ["HAI ĐẤT HOLO 3D", read("LICENSE")];
+function read(name) {
+  const content = readFileSync(name, "utf8");
+  if (!content.trim()) throw new Error(`Empty file: ${name}`);
+  return content;
+}
+const notices = ["HAI ĐẤT HOLO 3D", read("LICENSE"), read("scripts/Apache-2.0.txt")];
 const modules = [
   "@babel/runtime",
   "@fontsource-variable/manrope",
@@ -33,7 +37,11 @@ for (const name of modules) {
 }
 const index = join(target, "index.html");
 const text = notices.join("\n\n").replaceAll("--", "- -");
-writeFileSync(
-  index,
-  read(index).replace("</body>", () => "<!--\n" + text + "\n-->\n  </body>"),
-);
+const block = "<!--\n" + text + "\n-->\n  </body>";
+const html = read(index);
+if (process.argv[3] === "--check") {
+  if (!html.includes(block)) throw new Error(`Missing or altered license notices in ${index}`);
+} else {
+  if (!html.includes("</body>")) throw new Error(`Missing </body> in ${index}`);
+  writeFileSync(index, html.replace("</body>", () => block));
+}
