@@ -13,6 +13,12 @@ npm run dev
 
 Mở địa chỉ Vite in ra. Để tạo bản có thể chép sang máy khác, chạy `npm run portable` rồi mở `dist/portable/index.html` bằng trình duyệt. Tệp chứa mã, kiểu chữ và thông báo giấy phép. Có thể dùng khi ngoại tuyến. Chỉ cần mạng khi tải kho công khai hoặc theo một liên kết bên ngoài.
 
+## Tải HTML từ GitHub Actions
+
+Đăng nhập GitHub, mở [HOLO 3D CI](https://github.com/Form997/HOLO-3D/actions/workflows/ci.yml) và chọn lần chạy thành công trên `main` có bước **Upload offline HTML**. Trong mục **Artifacts**, tải `HOLO-3D-v0.2.0.html` và mở trực tiếp bằng trình duyệt. Tên tệp lấy phiên bản từ `package.json`.
+
+CI kiểm tra giấy phép nhúng rồi sao chép đúng tệp đã qua kiểm thử ngoại tuyến. Có thể đối chiếu SHA-256 của tệp tải về với giá trị trong nhật ký bước **Package tested HTML with embedded licenses**. Các lần chạy cũ trước khi thêm bước tải lên không có tệp này.
+
 ## Các thao tác chính
 
 - **Không gian** — Chọn tên hoặc chạm vật thể. Kéo để xoay, chụm hai ngón hoặc cuộn để thu phóng. Chọn Di chuyển, Xoay (độ) hoặc Tỉ lệ rồi nhập giá trị từng trục. Có thể đổi tên, màu, nhân bản, xóa, đặt lại hoặc hoàn tác đến 50 lần. Nút lá bật mức đồ họa tiết kiệm.
@@ -41,6 +47,7 @@ python -m pip install playwright==1.51.0
 python -m playwright install chromium
 python tests/sun_projection_browser.py
 python tests/workspace_browser.py dist/portable/index.html
+node scripts/notices.mjs dist/portable --check
 ```
 
 ## Kiến trúc và phạm vi

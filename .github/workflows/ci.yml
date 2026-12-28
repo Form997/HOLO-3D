@@ -46,3 +46,20 @@ jobs:
 
       - name: Test portable workspaces offline
         run: python tests/workspace_browser.py dist/portable/index.html
+
+      - name: Package tested HTML with embedded licenses
+        id: portable
+        run: |
+          node scripts/notices.mjs dist/portable --check
+          version=$(node -p "require('./package.json').version")
+          file="$RUNNER_TEMP/HOLO-3D-v${version}.html"
+          cp dist/portable/index.html "$file"
+          sha256sum "$file"
+          echo "path=$file" >> "$GITHUB_OUTPUT"
+
+      - name: Upload offline HTML
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ steps.portable.outputs.path }}
+          archive: false
+          if-no-files-found: error
