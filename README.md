@@ -22,7 +22,7 @@ CI kiểm tra giấy phép nhúng rồi sao chép đúng tệp đã qua kiểm t
 ## Các thao tác chính
 
 - **Không gian** — Chọn tên hoặc chạm vật thể. Kéo để xoay, chụm hai ngón hoặc cuộn để thu phóng. Chọn Di chuyển, Xoay (độ) hoặc Tỉ lệ rồi nhập giá trị từng trục. Có thể đổi tên, màu, nhân bản, xóa, đặt lại hoặc hoàn tác đến 50 lần. Nút lá bật mức đồ họa tiết kiệm.
-- **Tệp** — Tải hoặc mở cảnh JSON. Cảnh chỉ nằm trong bộ nhớ cho đến khi bạn tải tệp. Trong mục Mô hình và âm thanh, thử riêng một mô hình GLB hoặc tệp âm thanh cục bộ. Các tệp này không đi kèm cảnh JSON.
+- **Tệp** — Tải hoặc mở cảnh JSON. Chọn **Lưu bản nháp** để giữ một cảnh trên trình duyệt. Mỗi lần lưu thay thế bản nháp cũ. Có thể hoàn tác sau khi mở bản nháp. Trong mục Mô hình và âm thanh, thử riêng một mô hình GLB hoặc tệp âm thanh cục bộ. Các tệp này không đi kèm cảnh JSON.
 - **Dự án** — Duyệt bản chụp [Form997/HOLO-3D tại 4f4bdb6](https://github.com/Form997/HOLO-3D/tree/4f4bdb60368f5b2c410564404fdd53141ac8382e), chọn thư mục rồi nhấn **Vào thư mục**. Tìm kiếm gồm cả thư mục con. Nhập tên chủ kho/tên kho hoặc URL GitHub và bấm **Tải kho** để đọc dữ liệu công khai. Có thể chuyển nhánh, xem tệp, commit, vấn đề, pull request, bản phát hành và gói npm. Nhãn thời gian và mã commit phân biệt bản chụp với lần tải mới.
 - **Tri thức** — Chọn đại lượng để so sánh tám hành tinh hoặc xem quan hệ giữa 35 đại lượng và đơn vị SI. Thử “Hành tinh nào lớn nhất?”, “Khối lượng Sao Hỏa” hay “Đơn vị đo lực là gì?”. Kết quả được tính từ hai bảng có liên kết nguồn. Tra cứu theo mẫu cục bộ chỉ trả lời các dạng được hỗ trợ.
 - **Sun** — [Xem bản chiếu 0.1](docs/architecture/sun-projection.md) từ tệp cục bộ. HOLO chỉ đọc dữ liệu và không phát lệnh cho Sun.
@@ -63,3 +63,12 @@ Dự án dùng React, TypeScript, Vite, React Three Fiber và Three.js. [Thiết
 - **2026-12-21 · G1–G2** — Khung ứng dụng, bộ quản lý cảnh, phép biến đổi và điều khiển camera.
 
 Mã dự án dùng [Apache-2.0](LICENSE). Thông báo tác quyền thư viện được ghép vào HTML khi build. Dữ liệu và tệp bên ngoài giữ điều kiện của nguồn tương ứng.
+
+## Bài thực hành bàn giao cảnh ngoại tuyến
+
+1. Mở mục Không gian, chọn Lõi không gian và giảm tọa độ Y còn −0,25. Nhân bản một lần. Trong Tệp, chọn Lưu bản nháp.
+2. Xóa vật thể vừa thêm rồi mở lại bản nháp. Phải thấy bốn vật thể. Nhấn hoàn tác để kiểm tra cảnh trước khi phục hồi.
+3. Tải JSON và mở trên trình duyệt thứ hai. Đối chiếu tên vật thể, màu, vị trí, góc xoay và tỉ lệ. Ghi lại trình duyệt và kích thước màn hình khi báo sai lệch.
+4. Thử mở tệp JSON lỗi. Cảnh hợp lệ gần nhất phải được giữ nguyên.
+
+Bản nháp nằm trong bộ nhớ cục bộ của trình duyệt. Nếu trình duyệt chặn ghi, dùng Tải cảnh JSON. Để bàn giao, gửi kèm các tệp GLB, âm thanh và dữ liệu Sun cần thiết theo quyền sử dụng riêng. Bản nháp và JSON chỉ lưu vật thể trong trình dựng.

@@ -6,6 +6,8 @@ import {
   CircleHelp,
   Download,
   FileBox,
+  Save,
+  History,
   FolderOpen,
   GitFork,
   Hand,
@@ -31,6 +33,7 @@ const modes = [
   { id: "knowledge", title: "Tri thức", icon: Atom },
   { id: "sun", title: "Sun", icon: Sun },
 ] as const;
+const DRAFT_KEY = "haidat.holo.draft.v1";
 type Mode = (typeof modes)[number]["id"] | "assets";
 function Logo() {
   return (
@@ -117,6 +120,30 @@ export default function App() {
         );
     }
   }
+  function draft(action: "save" | "open") {
+    close();
+    ++ticket.current;
+    try {
+      if (action === "save") {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ format: FORMAT, entities: items }));
+        notify("Đã lưu bản nháp trên trình duyệt này.");
+        return;
+      }
+      const json = localStorage.getItem(DRAFT_KEY);
+      if (!json) {
+        notify("Chưa có bản nháp trên trình duyệt này.");
+        return;
+      }
+      const saved = parseScene(json);
+      dispatch({ type: "load", items: saved });
+      notify("Đã mở bản nháp · " + saved.length + " vật thể.");
+    } catch {
+      notify(action === "save"
+        ? "Không thể lưu trên trình duyệt. Hãy tải cảnh JSON."
+        : "Không thể mở bản nháp. Cảnh hiện tại được giữ nguyên.");
+    }
+  }
+
   function save() {
     close();
     const blob = new Blob([JSON.stringify({ format: FORMAT, entities: items }, null, 2)], {
@@ -183,6 +210,14 @@ export default function App() {
                     <FileBox />
                     Mô hình và âm thanh
                   </button>
+                  <button onClick={() => draft("save")}>
+                    <Save />
+                    Lưu bản nháp
+                  </button>
+                  <button onClick={() => draft("open")}>
+                    <History />
+                    Mở bản nháp
+                  </button>
                   <button onClick={save}>
                     <Download />
                     Tải cảnh JSON
@@ -190,6 +225,7 @@ export default function App() {
                   <button
                     onClick={() => {
                       close();
+                      ++ticket.current;
                       dispatch({ type: "restore" });
                     }}
                   >
