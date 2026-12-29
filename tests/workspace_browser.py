@@ -68,6 +68,30 @@ def check_workspaces(page):
     expect(page.locator(".expanded")).to_have_count(0)
 
     page.locator("summary").click()
+    click("Lưu bản nháp")
+    expect(page.locator(".toast")).to_contain_text("Đã lưu bản nháp")
+    click("Nhân bản")
+    page.locator("summary").click()
+    click("Mở bản nháp")
+    expect(page.locator(".object-row")).to_have_count(3)
+    page.keyboard.press("Control+z")
+    expect(page.locator(".object-row")).to_have_count(4)
+    click("Làm lại")
+    page.evaluate("""() => {
+      localStorage.setItem('haidat.holo.draft.v1', '{}');
+      window.previousSet = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => { throw Error('quota'); };
+    }""")
+    page.locator("summary").click()
+    click("Lưu bản nháp")
+    expect(page.locator(".toast")).to_contain_text("Không thể lưu")
+    page.evaluate("() => { Storage.prototype.setItem = window.previousSet; }")
+    page.locator("summary").click()
+    click("Mở bản nháp")
+    expect(page.locator(".toast")).to_contain_text("Cảnh hiện tại được giữ nguyên")
+    expect(page.locator(".object-row")).to_have_count(3)
+    page.evaluate("localStorage.removeItem('haidat.holo.draft.v1')")
+    page.locator("summary").click()
     with page.expect_download() as download:
         click("Tải cảnh JSON")
     data = Path(download.value.path()).read_bytes()

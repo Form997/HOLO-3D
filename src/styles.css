@@ -254,6 +254,8 @@ summary svg:last-child {
   width: 14px;
 }
 .menu > div {
+  max-height: calc(100dvh - 94px);
+  overflow-y: auto;
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
